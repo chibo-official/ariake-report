@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>有明ガーデン店（069）継続 vs 撤退 定量分析</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --enji: #8B0000;
+    --enji-light: #f5e6e6;
+    --enji-mid: #c0392b;
+    --ink: #1a1a1a;
+    --ink-mid: #444;
+    --ink-light: #777;
+    --surface: #fafaf8;
+    --surface-2: #f2f0eb;
+    --border: rgba(0,0,0,0.1);
+    --green: #2d6a2d;
+    --green-light: #eaf3ea;
+    --red: #a32d2d;
+    --red-light: #fcebeb;
+    --amber: #7a4a00;
+    --amber-light: #fdf3e0;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--surface);
+    color: var(--ink);
+    line-height: 1.7;
+    font-size: 14px;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--enji);
+    color: #fff;
+    padding: 2.5rem 2rem 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 260px; height: 260px;
+    border: 40px solid rgba(255,255,255,0.06);
+    border-radius: 50%;
+  }
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: -60px; left: -20px;
+    width: 180px; height: 180px;
+    border: 30px solid rgba(255,255,255,0.04);
+    border-radius: 50%;
+  }
+  .header-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    color: #fff;
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.05em;
+    margin-bottom: 12px;
+  }
+  header h1 {
+    font-family: 'Noto Serif JP', serif;
+    font-size: clamp(18px, 4vw, 26px);
+    font-weight: 700;
+    line-height: 1.4;
+    margin-bottom: 8px;
+  }
+  header p {
+    font-size: 12px;
+    opacity: 0.75;
+    margin-bottom: 4px;
+  }
+
+  /* ── LAYOUT ── */
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 1.25rem 3rem;
+  }
+
+  /* ── SECTION TITLES ── */
+  .section-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 2rem 0 1rem;
+  }
+  .section-num {
+    width: 28px; height: 28px;
+    background: var(--enji);
+    color: #fff;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700;
+    flex-shrink: 0;
+  }
+  .section-head h2 {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .section-head .sub {
+    font-size: 11px;
+    color: var(--ink-light);
+    margin-top: 1px;
+  }
+
+  /* ── KPI CARDS ── */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    margin-bottom: 1.25rem;
+  }
+  .kpi-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .kpi-card .k-label {
+    font-size: 10px;
+    color: var(--ink-light);
+    letter-spacing: 0.04em;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+  .kpi-card .k-val {
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .kpi-card .k-sub {
+    font-size: 10px;
+    color: var(--ink-light);
+    margin-top: 4px;
+  }
+  .kpi-card.danger { border-left: 3px solid var(--red); }
+  .kpi-card.success { border-left: 3px solid var(--green); }
+  .kpi-card.warning { border-left: 3px solid #d4870a; }
+  .kpi-card.neutral { border-left: 3px solid var(--ink-mid); }
+  .red { color: var(--red); }
+  .green { color: var(--green); }
+  .amber { color: var(--amber); }
+
+  /* ── CHART CONTAINERS ── */
+  .chart-box {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 1rem;
+  }
+  .chart-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+  .chart-note {
+    font-size: 11px;
+    color: var(--ink-light);
+    margin-bottom: 12px;
+  }
+  .chart-inner {
+    position: relative;
+    width: 100%;
+  }
+  .legend-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 10px;
+    font-size: 11px;
+    color: var(--ink-mid);
+  }
+  .legend-row span {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .leg-sq {
+    width: 10px; height: 10px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+
+  /* ── TABLE ── */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    background: #fff;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    margin-bottom: 1rem;
+  }
+  .data-table th {
+    background: var(--surface-2);
+    padding: 9px 12px;
+    text-align: left;
+    font-weight: 700;
+    font-size: 11px;
+    color: var(--ink-mid);
+    border-bottom: 1px solid var(--border);
+  }
+  .data-table th.right,
+  .data-table td.right { text-align: right; }
+  .data-table td {
+    padding: 9px 12px;
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+    color: var(--ink);
+  }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table tr.total-row td {
+    background: var(--surface-2);
+    font-weight: 700;
+  }
+  .data-table tr.total-row td.red { color: var(--red); }
+  .data-table tr.total-row td.green { color: var(--green); }
+
+  /* ── SCENARIO TABLE ── */
+  .scenario-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    background: #fff;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    margin-bottom: 1rem;
+  }
+  .scenario-table th {
+    background: var(--ink);
+    color: #fff;
+    padding: 9px 12px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .scenario-table th.right,
+  .scenario-table td.right { text-align: right; }
+  .scenario-table td {
+    padding: 9px 12px;
+    border-bottom: 1px solid rgba(0,0,0,0.06);
+  }
+  .scenario-table tr.row-a { background: var(--red-light); }
+  .scenario-table tr.row-b { background: var(--green-light); }
+  .scenario-table tr.row-a td.num { color: var(--red); font-weight: 700; }
+  .scenario-table tr.row-b td.num { color: var(--green); font-weight: 700; }
+
+  /* ── TIMELINE ── */
+  .timeline {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    margin: 1rem 0;
+  }
+  .t-item {
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-right: none;
+    font-size: 12px;
+    position: relative;
+  }
+  .t-item:last-child { border-right: 1px solid var(--border); }
+  .t-item::after {
+    content: '▶';
+    position: absolute;
+    right: -8px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 10px;
+    color: var(--ink-light);
+    z-index: 1;
+  }
+  .t-item:last-child::after { display: none; }
+  .t-item .t-label { font-size: 10px; color: var(--ink-light); margin-bottom: 4px; }
+  .t-item .t-val { font-weight: 700; font-size: 13px; }
+  .t-item.active { background: var(--amber-light); border-color: #d4870a; }
+  .t-item.danger-t { background: var(--red-light); border-color: var(--red); }
+  .t-item.positive { background: var(--green-light); border-color: var(--green); }
+
+  /* ── ALERT BOX ── */
+  .alert {
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 12px;
+    line-height: 1.7;
+    margin-bottom: 1rem;
+    border-left: 4px solid;
+  }
+  .alert-warning {
+    background: var(--amber-light);
+    border-color: #d4870a;
+    color: var(--amber);
+  }
+  .alert-success {
+    background: var(--green-light);
+    border-color: var(--green);
+    color: var(--green);
+  }
+  .alert-info {
+    background: #e8f0fb;
+    border-color: #185FA5;
+    color: #0c447c;
+  }
+
+  /* ── PHASE CARDS ── */
+  .phase-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 1rem;
+  }
+  .phase-card {
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 12px;
+    line-height: 1.6;
+    border: 1px solid;
+  }
+  .phase-card .p-head {
+    font-weight: 700;
+    font-size: 11px;
+    margin-bottom: 5px;
+    letter-spacing: 0.03em;
+  }
+  .phase-red { background: var(--red-light); border-color: #f09595; color: #6b1e1e; }
+  .phase-amber { background: var(--amber-light); border-color: #f5c777; color: var(--amber); }
+  .phase-green { background: var(--green-light); border-color: #97c459; color: #1e4d1e; }
+
+  /* ── CONCLUSION ── */
+  .conclusion-box {
+    background: var(--enji);
+    color: #fff;
+    border-radius: 12px;
+    padding: 24px;
+    margin: 2rem 0 1rem;
+  }
+  .conclusion-box h3 {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.2);
+    padding-bottom: 10px;
+  }
+  .conclusion-box ul {
+    list-style: none;
+    padding: 0;
+  }
+  .conclusion-box ul li {
+    padding: 6px 0;
+    font-size: 13px;
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+  .conclusion-box ul li::before {
+    content: '✓';
+    color: #f5c6c6;
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .action-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .action-item {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 12px;
+  }
+  .action-item .step {
+    font-size: 10px;
+    opacity: 0.7;
+    letter-spacing: 0.05em;
+    margin-bottom: 4px;
+  }
+  .action-item strong {
+    display: block;
+    font-size: 13px;
+    margin-bottom: 3px;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--surface-2);
+    border-top: 1px solid var(--border);
+    padding: 1.5rem 2rem;
+    font-size: 11px;
+    color: var(--ink-light);
+    text-align: center;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 600px) {
+    .timeline { grid-template-columns: 1fr 1fr; }
+    .timeline .t-item:nth-child(2)::after,
+    .timeline .t-item:nth-child(4)::after { display: none; }
+    .phase-row { grid-template-columns: 1fr; }
+    .action-grid { grid-template-columns: 1fr; }
+    header h1 { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container" style="padding-top:0;padding-bottom:0">
+    <div class="header-badge">千房HD 営業推進本部 ― 内部資料 2026年5月</div>
+    <h1>有明ガーデン店（069）<br>継続 vs 撤退 定量分析レポート</h1>
+    <p>住友不動産SC有明ガーデン 5F ／ 117.87㎡ ／ 35.65坪</p>
+    <p>2027年1月 契約更新意思決定のための財務シミュレーション</p>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- ── SECTION 1: 現状 ── -->
+  <div class="section-head">
+    <div class="section-num">1</div>
+    <div>
+      <h2>第21期（FY2025）実績 ― 現在地の確認</h2>
+      <div class="sub">2025年度決算数値ベース</div>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card neutral">
+      <div class="k-label">年間売上高</div>
+      <div class="k-val">127,443</div>
+      <div class="k-sub">千円</div>
+    </div>
+    <div class="kpi-card neutral">
+      <div class="k-label">粗利益率</div>
+      <div class="k-val">76.4%</div>
+      <div class="k-sub">粗利 97,328千円</div>
+    </div>
+    <div class="kpi-card warning">
+      <div class="k-label">営業利益（率）</div>
+      <div class="k-val amber">+1,135千円</div>
+      <div class="k-sub">利益率 0.9%（他店最下位）</div>
+    </div>
+    <div class="kpi-card danger">
+      <div class="k-label">立地起因コスト超過</div>
+      <div class="k-val red">▲4,688千円</div>
+      <div class="k-sub">交通費・寮費・人件費（他店比）</div>
+    </div>
+    <div class="kpi-card neutral">
+      <div class="k-label">月額固定費</div>
+      <div class="k-val">1,177千円/月</div>
+      <div class="k-sub">年換算 14,124千円</div>
+    </div>
+    <div class="kpi-card warning">
+      <div class="k-label">減価償却残</div>
+      <div class="k-val amber">800万円</div>
+      <div class="k-sub">2028年3月終了</div>
+    </div>
+  </div>
+
+  <div class="alert alert-warning">
+    ⚠ <strong>重要：</strong>現行条件でも営業利益率0.9%は他店最下位の薄利構造。新賃料をそのまま受け入れると即時赤字転落。意思決定の猶予は2026年内。
+  </div>
+
+  <!-- ── SECTION 2: 6年間損益 ── -->
+  <div class="section-head">
+    <div class="section-num">2</div>
+    <div>
+      <h2>バランスシート視点 ― 6年間の損益推移（FY2020〜2025）</h2>
+      <div class="sub">総投資6,700万円に対する回収状況</div>
+    </div>
+  </div>
+
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>年度</th>
+        <th class="right">売上高（千円）</th>
+        <th class="right">営業利益（千円）</th>
+        <th class="right">減価償却費（千円）</th>
+        <th class="right">EBITDA（千円）</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>第16期 FY2020</td>
+        <td class="right">52,115</td>
+        <td class="right red">▲33,003</td>
+        <td class="right">5,190</td>
+        <td class="right red">▲27,813</td>
+      </tr>
+      <tr>
+        <td>第17期 FY2021</td>
+        <td class="right">53,288</td>
+        <td class="right red">▲34,012</td>
+        <td class="right">4,790</td>
+        <td class="right red">▲29,222</td>
+      </tr>
+      <tr>
+        <td>第18期 FY2022</td>
+        <td class="right">99,121</td>
+        <td class="right red">▲6,119</td>
+        <td class="right">5,436</td>
+        <td class="right red">▲683</td>
+      </tr>
+      <tr>
+        <td>第19期 FY2023</td>
+        <td class="right">117,544</td>
+        <td class="right green">+1,454</td>
+        <td class="right">5,136</td>
+        <td class="right green">+6,590</td>
+      </tr>
+      <tr>
+        <td>第20期 FY2024</td>
+        <td class="right">127,995</td>
+        <td class="right green">+3,086</td>
+        <td class="right">4,932</td>
+        <td class="right green">+8,018</td>
+      </tr>
+      <tr>
+        <td>第21期 FY2025</td>
+        <td class="right">127,443</td>
+        <td class="right amber">+1,135</td>
+        <td class="right">4,440</td>
+        <td class="right amber">+5,575</td>
+      </tr>
+      <tr class="total-row">
+        <td>累計（現在まで）</td>
+        <td class="right">577,506</td>
+        <td class="right red">▲67,459</td>
+        <td class="right">29,924</td>
+        <td class="right red">▲37,535</td>
+      </tr>
+    </tbody>
+  </table>
+  <p style="font-size:11px;color:var(--ink-light);margin-bottom:1rem">※単位：千円。EBITDA ＝ 営業利益 ＋ 減価償却費。FY2020はコロナ禍開業。</p>
+
+  <!-- チャート群 -->
+  <div class="chart-box">
+    <div class="chart-title">売上高の推移 ― コロナ禍からのV字回復</div>
+    <div class="chart-note">FY2022を境に売上が倍増し、FY2023以降は1.2億円台で安定</div>
+    <div class="chart-inner" style="height:200px">
+      <canvas id="c1" role="img" aria-label="有明ガーデン店の年度別売上高推移">売上高：FY2020=52,115 / FY2021=53,288 / FY2022=99,121 / FY2023=117,544 / FY2024=127,995 / FY2025=127,443（千円）</canvas>
+    </div>
+  </div>
+
+  <div class="chart-box">
+    <div class="chart-title">営業利益 vs EBITDA ― 黒字転換のタイミング</div>
+    <div class="chart-note">棒グラフ（EBITDA）と折れ線（営業利益）の差が減価償却費。EBITDAはFY2023以降プラスだが利益は薄い</div>
+    <div class="legend-row">
+      <span><span class="leg-sq" style="background:#97C459"></span>EBITDA 黒字</span>
+      <span><span class="leg-sq" style="background:#F09595"></span>EBITDA 赤字</span>
+      <span><span class="leg-sq" style="background:#E24B4A;border:1px dashed #A32D2D"></span>営業利益（折れ線）</span>
+    </div>
+    <div class="chart-inner" style="height:240px">
+      <canvas id="c2" role="img" aria-label="有明ガーデン店の営業利益とEBITDA推移">営業利益とEBITDAの年度別推移</canvas>
+    </div>
+  </div>
+
+  <div class="chart-box">
+    <div class="chart-title">累積EBITDA ― 初期投資6,700万円の回収状況</div>
+    <div class="chart-note">点線（0円ライン）が「投資回収達成」の分岐点。現在まだ▲3,754万円の未回収状態</div>
+    <div class="chart-inner" style="height:180px">
+      <canvas id="c3" role="img" aria-label="累積EBITDA推移と投資回収状況">累積EBITDA推移</canvas>
+    </div>
+  </div>
+
+  <div class="chart-box">
+    <div class="chart-title">減価償却費の推移 ― 2028年3月で消滅する年間▲4,750千円</div>
+    <div class="chart-note">毎年少しずつ償却が進み2028年3月にゼロへ。これが黒字構造への最大の転換点</div>
+    <div class="chart-inner" style="height:160px">
+      <canvas id="c4" role="img" aria-label="減価償却費の推移">減価償却費推移</canvas>
+    </div>
+  </div>
+
+  <div class="phase-row">
+    <div class="phase-card phase-red">
+      <div class="p-head">FY2020〜2022 ／ コロナ禍期</div>
+      コロナ禍開業＋高い償却費で毎年▲27,000〜34,000千円の営業損失。V字回復の助走期間。
+    </div>
+    <div class="phase-card phase-amber">
+      <div class="p-head">FY2023〜2025 ／ 薄利回復期</div>
+      売上1.2億円台で黒字転換。しかし年間4,400〜5,100千円の償却費が収益を圧迫し利益率0.9%と低水準。
+    </div>
+    <div class="phase-card phase-green">
+      <div class="p-head">FY2028〜 ／ 回収加速期（見込）</div>
+      2028年3月に償却終了。年間コスト▲4,750千円が消滅し、利益構造が大幅に改善する見込み。
+    </div>
+  </div>
+
+  <!-- ── SECTION 3: 新賃料影響 ── -->
+  <div class="section-head">
+    <div class="section-num">3</div>
+    <div>
+      <h2>新賃料条件の影響試算</h2>
+      <div class="sub">デベロッパー提示条件をそのまま受け入れた場合</div>
+    </div>
+  </div>
+
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>費目</th>
+        <th class="right">現行（千円/年）</th>
+        <th class="right">新条件（千円/年）</th>
+        <th class="right">増減</th>
+        <th>備考</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>売上高</td>
+        <td class="right">127,443</td>
+        <td class="right">127,443</td>
+        <td class="right">—</td>
+        <td>変化なし（同一実績ベース）</td>
+      </tr>
+      <tr>
+        <td>粗利益</td>
+        <td class="right">97,328</td>
+        <td class="right">97,328</td>
+        <td class="right">—</td>
+        <td></td>
+      </tr>
+      <tr>
+        <td>最低保証賃料</td>
+        <td class="right">▲10,692</td>
+        <td class="right red">▲11,556</td>
+        <td class="right red">▲864</td>
+        <td>891→963千円/月（+8%）</td>
+      </tr>
+      <tr>
+        <td>共益費</td>
+        <td class="right">▲2,568</td>
+        <td class="right red">▲3,000</td>
+        <td class="right red">▲432</td>
+        <td>214→250千円/月（+17%）</td>
+      </tr>
+      <tr>
+        <td>駐車場負担金</td>
+        <td class="right">▲432</td>
+        <td class="right red">▲1,284</td>
+        <td class="right red">▲852</td>
+        <td>36→107千円/月（<strong>3倍！</strong>）</td>
+      </tr>
+      <tr>
+        <td>通常販促費</td>
+        <td class="right">▲432</td>
+        <td class="right red">▲1,284</td>
+        <td class="right red">▲852</td>
+        <td>36→107千円/月（<strong>3倍！</strong>）</td>
+      </tr>
+      <tr>
+        <td>その他販管費</td>
+        <td class="right">▲82,529</td>
+        <td class="right">▲82,529</td>
+        <td class="right">—</td>
+        <td>人件費・光熱費等（変化なし想定）</td>
+      </tr>
+      <tr class="total-row">
+        <td>営業利益</td>
+        <td class="right green">+1,135</td>
+        <td class="right red">▲2,865</td>
+        <td class="right red">▲4,000</td>
+        <td>即時赤字転落</td>
+      </tr>
+    </tbody>
+  </table>
+  <p style="font-size:11px;color:var(--ink-light);margin-bottom:1rem">※売上歩合（月次売上－控除額8,914千円の超過分×10%）は新旧ともに約2,047千円/年で変化なし。</p>
+
+  <div class="alert alert-info">
+    <strong>交渉の主要ターゲット：</strong>駐車場負担金・通常販促費の「3倍値上げ」（各＋852千円/年）は根拠が脆弱。この2項目だけで年間▲1,704千円の追加負担。さらに立地起因コスト超過▲4,688千円/年はデベロッパーへの有力な交渉材料となる。
+  </div>
+
+  <!-- ── SECTION 4: 3シナリオ ── -->
+  <div class="section-head">
+    <div class="section-num">4</div>
+    <div>
+      <h2>減価償却終了（2028年3月）が鍵 ― 3シナリオ比較</h2>
+      <div class="sub">単位：千円/年</div>
+    </div>
+  </div>
+
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>シナリオ</th>
+        <th class="right">売上高</th>
+        <th class="right">粗利益</th>
+        <th class="right">固定費（賃料等）</th>
+        <th class="right">減価償却</th>
+        <th class="right">その他販管費</th>
+        <th class="right">営業利益</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>2026年（現行賃料）</td>
+        <td class="right">127,443</td>
+        <td class="right">97,328</td>
+        <td class="right">14,124</td>
+        <td class="right">4,750</td>
+        <td class="right">77,449</td>
+        <td class="right amber">+1,135</td>
+      </tr>
+      <tr>
+        <td>2027年（新賃料・償却あり）</td>
+        <td class="right">127,443</td>
+        <td class="right">97,328</td>
+        <td class="right">17,124</td>
+        <td class="right">4,750</td>
+        <td class="right">77,449</td>
+        <td class="right red">▲3,995</td>
+      </tr>
+      <tr>
+        <td>2028年以降（新賃料・償却終了）</td>
+        <td class="right">127,443</td>
+        <td class="right">97,328</td>
+        <td class="right">17,124</td>
+        <td class="right green">0</td>
+        <td class="right">77,449</td>
+        <td class="right green">+755</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- ── SECTION 5: 撤退コスト ── -->
+  <div class="section-head">
+    <div class="section-num">5</div>
+    <div>
+      <h2>撤退コストの試算</h2>
+      <div class="sub">2027年1月撤退の場合に発生する一時的費用</div>
+    </div>
+  </div>
+
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>費目</th>
+        <th class="right">最低試算（千円）</th>
+        <th class="right">最高試算（千円）</th>
+        <th>備考</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>原状回復工事費</td>
+        <td class="right">8,000</td>
+        <td class="right">20,000</td>
+        <td>117.87㎡。SC物件・B工事のため相場高め</td>
+      </tr>
+      <tr>
+        <td>什器・備品の除却損</td>
+        <td class="right">4,000</td>
+        <td class="right">4,000</td>
+        <td>残存帳簿価額の損失計上（BS上の資産消滅）</td>
+      </tr>
+      <tr>
+        <td>移転・引越費用等</td>
+        <td class="right">200</td>
+        <td class="right">1,000</td>
+        <td>設備搬出・廃棄費用</td>
+      </tr>
+      <tr class="total-row">
+        <td>撤退コスト合計</td>
+        <td class="right red">▲12,200</td>
+        <td class="right red">▲25,000</td>
+        <td>中央値 ▲18,000千円 で比較試算</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- ── SECTION 6: CF比較 ── -->
+  <div class="section-head">
+    <div class="section-num">6</div>
+    <div>
+      <h2>継続 vs 撤退：2027〜2030年 累積損益比較</h2>
+      <div class="sub">3年間キャッシュフロー比較（単位：千円）</div>
+    </div>
+  </div>
+
+  <table class="scenario-table">
+    <thead>
+      <tr>
+        <th>シナリオ</th>
+        <th class="right">2027年</th>
+        <th class="right">2028年</th>
+        <th class="right">2029年</th>
+        <th class="right">2030年</th>
+        <th class="right">3年累計</th>
+        <th>コメント</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="row-a">
+        <td>A. 撤退（2027年1月）</td>
+        <td class="right num">▲18,000</td>
+        <td class="right">0</td>
+        <td class="right">0</td>
+        <td class="right">0</td>
+        <td class="right num">▲18,000</td>
+        <td>一時コスト即時確定。以降損益なし</td>
+      </tr>
+      <tr class="row-b">
+        <td>B. 継続（新賃料受入）</td>
+        <td class="right num">▲4,000</td>
+        <td class="right num">+755</td>
+        <td class="right num">+755</td>
+        <td class="right num">+755</td>
+        <td class="right num">▲1,735</td>
+        <td>2027年1年赤字。2028年以降微黒字</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="chart-box">
+    <div class="chart-title">継続 vs 撤退 ― 3年間累積損益の比較</div>
+    <div class="chart-note">撤退（赤）は▲18,000千円が即時確定。継続（緑）は2028年以降に黒字転換し差が縮まる</div>
+    <div class="legend-row">
+      <span><span class="leg-sq" style="background:#E24B4A"></span>A. 撤退</span>
+      <span><span class="leg-sq" style="background:#639922"></span>B. 継続（新賃料受入）</span>
+    </div>
+    <div class="chart-inner" style="height:220px">
+      <canvas id="c5" role="img" aria-label="継続と撤退の3年間累積損益比較">累積損益比較チャート</canvas>
+    </div>
+  </div>
+
+  <!-- ── SECTION 7: タイムライン ── -->
+  <div class="section-head">
+    <div class="section-num">7</div>
+    <div>
+      <h2>意思決定タイムライン</h2>
+      <div class="sub">行動しなければならない順序</div>
+    </div>
+  </div>
+
+  <div class="timeline">
+    <div class="t-item active">
+      <div class="t-label">現在 ― 2026年5月</div>
+      <div class="t-val" style="color:var(--amber)">交渉判断時点</div>
+      <div style="font-size:11px;margin-top:4px;color:var(--ink-light)">2026年内が猶予期限</div>
+    </div>
+    <div class="t-item danger-t">
+      <div class="t-label">2027年1月</div>
+      <div class="t-val" style="color:var(--red)">契約更新判断</div>
+      <div style="font-size:11px;margin-top:4px;color:var(--ink-light)">新賃料 or 撤退の確定</div>
+    </div>
+    <div class="t-item">
+      <div class="t-label">2027年（1年間）</div>
+      <div class="t-val">赤字許容期間</div>
+      <div style="font-size:11px;margin-top:4px;color:var(--ink-light)">新賃料受入なら▲4,000千円</div>
+    </div>
+    <div class="t-item positive">
+      <div class="t-label">2028年3月〜</div>
+      <div class="t-val" style="color:var(--green)">償却終了・回収加速</div>
+      <div style="font-size:11px;margin-top:4px;color:var(--ink-light)">黒字転換（+755千円/年）</div>
+    </div>
+  </div>
+
+  <!-- ── CONCLUSION ── -->
+  <div class="conclusion-box">
+    <h3>結論：「交渉して継続」が経済合理的 ― 撤退は最終手段</h3>
+    <ul>
+      <li>撤退コスト▲12,200〜25,000千円（中央値▲18,000千円）は即時確定損失。継続での2027年赤字▲4,000千円と比べ4.5倍。</li>
+      <li>2028年3月に減価償却（年約▲4,750千円）が終了。新賃料継続でも黒字転換（+755千円/年）が見込める。</li>
+      <li>3年間累積損益で比較：撤退▲18,000千円 vs 継続▲1,735千円。差額▲16,265千円が継続の優位性。</li>
+      <li>駐車場・販促の3倍値上げに根拠が弱く、立地起因コスト超過▲4,688千円が有力な交渉材料となる。</li>
+      <li>BSの観点：什器・備品の除却損4,000千円（撤退時に一括損失計上）を避け、黒字で資産を回収する方が財務健全。</li>
+    </ul>
+    <div class="action-grid">
+      <div class="action-item">
+        <div class="step">STEP 1 ― 即時着手</div>
+        <strong>撤退を視野に入れた強気交渉</strong>
+        駐車場・販促費の根拠を問い、立地コスト超過データを提示
+      </div>
+      <div class="action-item">
+        <div class="step">STEP 2 ― 交渉目標</div>
+        <strong>賃料コストを現行水準に近づける</strong>
+        理想：現行14,124千円水準。譲歩ラインを事前設定
+      </div>
+      <div class="action-item">
+        <div class="step">STEP 3 ― 2027年1月</div>
+        <strong>条件合意 or 撤退最終判断</strong>
+        合意できない場合のみ撤退を選択（最終手段）
+      </div>
+      <div class="action-item">
+        <div class="step">STEP 4 ― 2028年3月〜</div>
+        <strong>減価償却終了後に本格回収</strong>
+        黒字確保後、過去損失の回収・本部配賦の最適化を図る
+      </div>
+    </div>
+  </div>
+
+  <p style="font-size:11px;color:var(--ink-light);text-align:center;margin-top:1.5rem">
+    本資料は内部検討用の定量分析資料です。実際の交渉・意思決定にあたっては最新の契約条項・法務確認を行ってください。
+  </p>
+
+</div><!-- /container -->
+
+<footer>
+  千房ホールディングス株式会社 営業推進本部 ／ 2026年5月作成 ／ 内部資料
+</footer>
+
+<script>
+(function() {
+  var labels = ['FY2020','FY2021','FY2022','FY2023','FY2024','FY2025'];
+  var gridC = 'rgba(0,0,0,0.06)';
+  var labelC = '#888';
+
+  var baseOpts = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { ticks: { color: labelC, autoSkip: false }, grid: { color: gridC } },
+      y: { ticks: { color: labelC }, grid: { color: gridC } }
+    }
+  };
+
+  // C1: 売上高
+  new Chart(document.getElementById('c1'), {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: '売上高',
+        data: [52115, 53288, 99121, 117544, 127995, 127443],
+        backgroundColor: '#85B7EB',
+        borderColor: '#185FA5',
+        borderWidth: 0.5
+      }]
+    },
+    options: Object.assign({}, baseOpts, {
+      plugins: { legend: { display: false }, tooltip: {
+        callbacks: { label: function(c) { return ' ' + c.parsed.y.toLocaleString() + '千円'; } }
+      }},
+      scales: {
+        x: { ticks: { color: labelC, autoSkip: false }, grid: { color: gridC } },
+        y: { ticks: { color: labelC, callback: function(v) { return (v/1000).toFixed(0) + '百万'; } }, grid: { color: gridC } }
+      }
+    })
+  });
+
+  // C2: 営業利益 vs EBITDA
+  var ebitdaData = [-27813, -29222, -683, 6590, 8018, 5575];
+  new Chart(document.getElementById('c2'), {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [
+        {
+          label: 'EBITDA',
+          data: ebitdaData,
+          backgroundColor: ebitdaData.map(function(v) { return v >= 0 ? '#97C459' : '#F09595'; }),
+          borderColor: ebitdaData.map(function(v) { return v >= 0 ? '#3B6D11' : '#A32D2D'; }),
+          borderWidth: 0.5,
+          order: 2
+        },
+        {
+          label: '営業利益',
+          type: 'line',
+          data: [-33003, -34012, -6119, 1454, 3086, 1135],
+          borderColor: '#E24B4A',
+          borderDash: [4, 3],
+          borderWidth: 2,
+          pointBackgroundColor: '#E24B4A',
+          pointRadius: 4,
+          fill: false,
+          order: 1
+        }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: {
+        callbacks: { label: function(c) { return ' ' + c.dataset.label + ': ' + c.parsed.y.toLocaleString() + '千円'; } }
+      }},
+      scales: {
+        x: { ticks: { color: labelC, autoSkip: false }, grid: { color: gridC } },
+        y: { ticks: { color: labelC, callback: function(v) { return v.toLocaleString(); } }, grid: { color: gridC } }
+      }
+    }
+  });
+
+  // C3: 累積EBITDA
+  var cumData = [-27813, -57035, -57718, -51128, -43110, -37535];
+  new Chart(document.getElementById('c3'), {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [
+        {
+          label: '累積EBITDA',
+          data: cumData,
+          borderColor: '#854F0B',
+          backgroundColor: 'rgba(186,117,23,0.08)',
+          borderWidth: 2,
+          pointBackgroundColor: cumData.map(function(v) { return v >= 0 ? '#639922' : '#E24B4A'; }),
+          pointRadius: 5,
+          fill: true,
+          tension: 0.3
+        },
+        {
+          label: '投資回収ライン',
+          data: [0, 0, 0, 0, 0, 0],
+          borderColor: '#aaa',
+          borderDash: [5, 4],
+          borderWidth: 1,
+          pointRadius: 0,
+          fill: false
+        }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: {
+        callbacks: { label: function(c) { return ' ' + c.dataset.label + ': ' + c.parsed.y.toLocaleString() + '千円'; } }
+      }},
+      scales: {
+        x: { ticks: { color: labelC, autoSkip: false }, grid: { color: gridC } },
+        y: { ticks: { color: labelC, callback: function(v) { return v.toLocaleString(); } }, grid: { color: gridC } }
+      }
+    }
+  });
+
+  // C4: 減価償却費
+  new Chart(document.getElementById('c4'), {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: '減価償却費',
+        data: [5190, 4790, 5436, 5136, 4932, 4440],
+        backgroundColor: '#AFA9EC',
+        borderColor: '#534AB7',
+        borderWidth: 0.5
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: {
+        callbacks: { label: function(c) { return ' ' + c.parsed.y.toLocaleString() + '千円'; } }
+      }},
+      scales: {
+        x: { ticks: { color: labelC, autoSkip: false }, grid: { color: gridC } },
+        y: { min: 0, max: 7000, ticks: { color: labelC, callback: function(v) { return v.toLocaleString(); } }, grid: { color: gridC } }
+      }
+    }
+  });
+
+  // C5: 継続 vs 撤退 累積CF
+  var cfLabels = ['2027年1月', '2028年', '2029年', '2030年'];
+  var cfA = [-18000, -18000, -18000, -18000];
+  var cfB = [-4000, -3245, -2490, -1735];
+  new Chart(document.getElementById('c5'), {
+    type: 'line',
+    data: {
+      labels: cfLabels,
+      datasets: [
+        {
+          label: 'A. 撤退',
+          data: cfA,
+          borderColor: '#E24B4A',
+          backgroundColor: 'rgba(226,75,74,0.08)',
+          borderWidth: 2.5,
+          pointBackgroundColor: '#E24B4A',
+          pointRadius: 5,
+          fill: true,
+          tension: 0
+        },
+        {
+          label: 'B. 継続（新賃料受入）',
+          data: cfB,
+          borderColor: '#639922',
+          backgroundColor: 'rgba(99,153,34,0.08)',
+          borderWidth: 2.5,
+          pointBackgroundColor: '#639922',
+          pointRadius: 5,
+          fill: true,
+          tension: 0.2
+        }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: {
+        callbacks: { label: function(c) { return ' ' + c.dataset.label + ': ' + c.parsed.y.toLocaleString() + '千円'; } }
+      }},
+      scales: {
+        x: { ticks: { color: labelC }, grid: { color: gridC } },
+        y: { ticks: { color: labelC, callback: function(v) { return v.toLocaleString(); } }, grid: { color: gridC } }
+      }
+    }
+  });
+})();
+</script>
+
+</body>
+</html>
